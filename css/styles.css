@@ -369,3 +369,13 @@ body.no-float .wa-float { display: none; }
 .request-cta { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: linear-gradient(135deg, #fff3df, #fde8f0); border: 2px dashed #e7b9cc; border-radius: 18px; padding: 18px; margin: 24px 0; }
 .request-cta h2 { margin: 0 0 4px; font-size: 1.3rem; }
 .request-cta p { margin: 0; }
+
+/* install-as-app pop-up */
+.install-pop { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 95; display: flex; gap: 12px; align-items: flex-start; background: #fff; color: var(--ink, #2a1710); border: 2px solid var(--gold, #f2b53a); border-radius: 18px; padding: 14px 40px 14px 14px; box-shadow: 0 12px 40px rgba(59,31,20,.28); transform: translateY(140%); transition: transform .3s ease; max-width: 520px; margin: 0 auto; }
+.install-pop.show { transform: translateY(0); }
+.install-pop img { border-radius: 14px; flex: 0 0 auto; }
+.install-pop .ip-body { display: grid; gap: 4px; font-size: .92rem; line-height: 1.45; }
+.install-pop .ip-body > b { font-size: 1.02rem; color: var(--brown, #3b1f14); }
+.install-pop .ip-btns { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.install-pop .ip-x { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: #6f5547; cursor: pointer; padding: 4px 8px; }
+@media (min-width: 700px) { .install-pop { left: auto; right: 20px; bottom: 20px; } }

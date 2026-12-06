@@ -136,6 +136,7 @@
               <li>💬 <a href="${waLink()}" target="_blank" rel="noopener">WhatsApp ${esc(C.phone)}</a></li>
               <li>📸 <a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">@${esc(C.instagram)}</a></li>
               <li>💳 Telecel Cash · MTN MoMo · Bank transfer</li>
+              ${isStandalone() ? "" : `<li>📲 <a href="#" data-install>Install the Break-a-Fast app</a></li>`}
             </ul>
           </div>
         </div>
@@ -371,11 +372,66 @@
     if (ctl) setTimeout(() => ctl.focus({ preventScroll: true }), 350);
   }
 
+  /* ---------- install as an app (Add to Home Screen) ---------- */
+  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const inAppBrowser = /FBAN|FBAV|Instagram|WhatsApp|Snapchat|Line\/|TikTok|; wv\)/.test(ua);
+  const iosSafari = isIOS && !/CriOS|FxiOS|EdgiOS|GSA\//.test(ua) && !inAppBrowser;
+  let installEvt = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; maybeOfferInstall(); });
+  window.addEventListener("appinstalled", () => { store.set("baf_installed", 1); closeInstall(); toast("✅ Break-a-Fast is now on your home screen."); });
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+
+  const DISMISS_KEY = "baf_install_later";
+  const recentlyDismissed = () => Date.now() - store.get(DISMISS_KEY, 0) < 3 * 864e5;   // ask again after 3 days
+  function closeInstall() { const b = document.getElementById("install-pop"); if (b) b.remove(); }
+  function installPop(html) {
+    closeInstall();
+    const b = document.createElement("div");
+    b.id = "install-pop"; b.className = "install-pop"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Install the Break-a-Fast app");
+    b.innerHTML = `<button class="ip-x" type="button" aria-label="Close">×</button><img src="assets/img/app/icon-192.png" alt="" width="52" height="52"><div class="ip-body">${html}</div>`;
+    document.body.appendChild(b);
+    requestAnimationFrame(() => b.classList.add("show"));
+    b.querySelector(".ip-x").addEventListener("click", () => { store.set(DISMISS_KEY, Date.now()); closeInstall(); });
+    return b;
+  }
+  function showInstall(manual) {
+    if (isStandalone()) return toast("You're already using the Break-a-Fast app.");
+    if (installEvt) {
+      const b = installPop(`<b>Get the Break-a-Fast app</b><span>Order faster and track your orders from your home screen. Free, no app store needed.</span><div class="ip-btns"><button class="btn btn-sm" type="button" id="ip-go">Install app</button><button class="btn btn-sm btn-ghost" type="button" id="ip-later">Not now</button></div>`);
+      b.querySelector("#ip-go").addEventListener("click", async () => {
+        const e = installEvt; installEvt = null; closeInstall();
+        try { e.prompt(); const r = await e.userChoice; if (r && r.outcome !== "accepted") store.set(DISMISS_KEY, Date.now()); } catch (err) {}
+      });
+      b.querySelector("#ip-later").addEventListener("click", () => { store.set(DISMISS_KEY, Date.now()); closeInstall(); });
+    } else if (iosSafari) {
+      const b = installPop(`<b>Add Break-a-Fast to your home screen</b><span>1. Tap the <b>Share</b> button <svg width="16" height="18" viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px" aria-hidden="true"><path d="M8 13V1M4 5l4-4 4 4M3 9H1v10h14V9h-2"/></svg> at the bottom of Safari.<br>2. Scroll down and tap <b>Add to Home Screen</b>.<br>3. Tap <b>Add</b>.</span><div class="ip-btns"><button class="btn btn-sm btn-ghost" type="button" id="ip-later">Got it</button></div>`);
+      b.classList.add("ios");
+      b.querySelector("#ip-later").addEventListener("click", () => { store.set(DISMISS_KEY, Date.now()); closeInstall(); });
+    } else if (manual) {
+      const how = inAppBrowser
+        ? `This page is open inside another app. Tap <b>⋮</b> or <b>…</b> and choose <b>Open in Chrome</b> (or <b>Open in Safari</b> on iPhone), then tap <b>Install app</b> there.`
+        : isIOS ? `Open <b>break-a-fast.onrender.com</b> in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>.`
+        : `Open the browser menu <b>⋮</b> and tap <b>Install app</b> or <b>Add to Home screen</b>.`;
+      const b = installPop(`<b>Install the Break-a-Fast app</b><span>${how}</span><div class="ip-btns"><button class="btn btn-sm btn-ghost" type="button" id="ip-later">OK</button></div>`);
+      b.querySelector("#ip-later").addEventListener("click", closeInstall);
+    }
+  }
+  function maybeOfferInstall() {
+    if (isStandalone() || recentlyDismissed() || store.get("baf_installed", 0)) return;
+    if (document.body.classList.contains("no-float")) return;   // don't interrupt checkout / payment pages
+    if (!installEvt && !iosSafari) return;
+    setTimeout(() => { if (!document.getElementById("install-pop") && !isStandalone()) showInstall(false); }, 2500);
+  }
+
   /* ---------- public API ---------- */
-  window.BAF = { $, $$, esc, money, store, waLink, telLink, Cart, productCard, productMedia, bindProductOpeners, openProduct, toast, copyText, api, wake, jumpToHash, dayMonthYear, focusField, config: C, products: P };
+  window.BAF = { showInstall, $, $$, esc, money, store, waLink, telLink, Cart, productCard, productMedia, bindProductOpeners, openProduct, toast, copyText, api, wake, jumpToHash, dayMonthYear, focusField, config: C, products: P };
 
   document.addEventListener("DOMContentLoaded", () => {
     renderLayout();
+    if (iosSafari) maybeOfferInstall();
+    $$("[data-install]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); showInstall(true); }));
     // Fill any [data-cfg] placeholders with config values (phone numbers, etc.)
     $$("[data-cfg]").forEach((el) => {
       const v = el.dataset.cfg.split(".").reduce((o, k) => (o ? o[k] : ""), C);
