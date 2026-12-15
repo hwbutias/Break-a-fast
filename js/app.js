@@ -171,7 +171,7 @@
   function productCard(p) {
     const chips = p.options.map((o) => `<span class="price-chip">${esc(o.label)} · <b>${money(o.price)}</b></span>`).join("");
     return `
-      <article class="card product-card">
+      <article class="card product-card" data-cat="${esc(p.category)}">
         <div class="thumb" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="View ${esc(p.name)}">
           ${productMedia(p)}
           ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
@@ -431,6 +431,25 @@
     if (!F || !F.on || today < F.from || today > F.until) return;
     const md = today.slice(5), xmas = md >= "12-01" && md <= "12-25";
     const greet = xmas ? "Merry Christmas" : "Happy New Year";
+    const yr = +today.slice(0, 4), dayMs = 864e5, T = Date.parse(today);
+    const daysTo = (iso) => Math.round((Date.parse(iso) - T) / dayMs);
+    const nice = (iso) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    const notice = (C.orderHours && C.orderHours.minNoticeDays) || 3;
+    let count = "", orderBy = "";
+    if (xmas) {
+      const xd = yr + "-12-25", n = daysTo(xd);
+      count = n === 0 ? "It's Christmas Day! 🎅" : n === 1 ? "Christmas is tomorrow! 🎅" : `<b class="fx-num">${n}</b> days to Christmas`;
+      const by = new Date(Date.parse(xd) - notice * dayMs).toISOString().slice(0, 10);
+      if (today <= by) orderBy = `Order by <b>${nice(by)}</b> for Christmas`;
+    } else if (md >= "12-26") {
+      const nd = (yr + 1) + "-01-01", n = daysTo(nd);
+      count = md === "12-31" ? "New Year's Eve! 🎆" : `<b class="fx-num">${n}</b> days to ${yr + 1}`;
+      const by = new Date(Date.parse(nd) - notice * dayMs).toISOString().slice(0, 10);
+      if (today <= by) orderBy = `Order by <b>${nice(by)}</b> for New Year's Day`;
+    } else {
+      count = `Welcome to ${yr}! 🎆`;
+    }
+    const fireworks = md === "12-31" || md === "01-01";
     document.body.classList.add("festive");
     // string of lights under the header
     const header = $(".site-header");
@@ -440,10 +459,24 @@
       lights.innerHTML = Array.from({ length: 40 }, (_, i) => `<i style="--d:${(i % 7) * 0.35}s"></i>`).join("");
       header.appendChild(lights);
       // greeting ribbon
-      const rib = document.createElement("div");
-      rib.className = "fx-ribbon";
-      rib.innerHTML = `<div class="wrap">🎄 <b>${greet} from Break-a-Fast!</b> <span>Festive orders are open: gift boxes, family breakfasts, party catering and festive bakes.</span> <a href="index.html#festive">See festive treats →</a></div>`;
-      header.insertAdjacentElement("afterend", rib);
+      if (store.get("baf_fx_ribbon_closed", "") !== today) {
+        const rib = document.createElement("div");
+        rib.className = "fx-ribbon";
+        rib.innerHTML = `<div class="wrap"><span class="fx-r1">🎄 <b class="fx-hi">${greet}<span class="fx-long"> from Break-a-Fast</span>!</b> <span class="fx-count">${count}</span></span>
+          <span class="fx-r2">${orderBy ? `<span>${orderBy}</span>` : ""}<a href="${$(".hero") ? "#festive" : "index.html#festive"}">${orderBy ? "Festive treats →" : "See festive treats →"}</a></span></div>
+          <button class="fx-close" type="button" aria-label="Hide this banner for today">×</button>`;
+        header.insertAdjacentElement("afterend", rib);
+        rib.querySelector(".fx-close").addEventListener("click", () => { store.set("baf_fx_ribbon_closed", today); rib.remove(); });
+      }
+      // a Santa hat on the logo
+      const brand = $(".brand");
+      if (brand && xmas) brand.insertAdjacentHTML("afterbegin", `<svg class="fx-hat" viewBox="0 0 64 52" aria-hidden="true"><path d="M6 40 C14 14 34 2 52 10 C58 13 60 22 56 30 L50 24 C44 18 32 22 24 40 Z" fill="#d42b2b"/><path d="M52 10 C60 14 62 24 57 31" fill="none" stroke="#a51d1d" stroke-width="2"/><rect x="2" y="36" width="34" height="11" rx="5.5" fill="#fff"/><circle cx="57" cy="32" r="6" fill="#fff"/></svg>`);
+      // festive greeting on the WhatsApp button
+      const wf = $(".wa-float");
+      if (wf) wf.href = waLink(`Hello Break-a-Fast! ${greet}! 🎄 I'd like to place a festive order.`);
+      // footer greeting
+      const foot = $(".site-footer .copy-line");
+      if (foot) foot.insertAdjacentHTML("beforebegin", `<p class="fx-foot">🎄 Season's greetings from all of us at Break-a-Fast. Thank you for a wonderful year! ✨</p>`);
     }
     // gentle falling sparkles (not on checkout/payment pages, not for people who turn off motion)
     if (!document.body.classList.contains("no-float") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -451,8 +484,32 @@
       sky.className = "fx-sky"; sky.setAttribute("aria-hidden", "true");
       const sym = ["✦", "❄", "✧", "★", "❅"];
       sky.innerHTML = Array.from({ length: window.innerWidth < 700 ? 12 : 22 }, (_, i) => `<span style="left:${(i * 4.6 + (i % 3) * 1.7) % 100}%;--t:${9 + (i % 6) * 2}s;--dl:-${(i * 1.3) % 14}s;--s:${0.7 + (i % 4) * 0.25}rem">${sym[i % sym.length]}</span>`).join("");
+      if (fireworks) sky.insertAdjacentHTML("beforeend", Array.from({ length: 5 }, (_, i) => `<b class="fx-fw" style="left:${12 + i * 19}%;top:${14 + (i % 3) * 12}%;--dl:${i * 0.9}s;--c:${["#f2b53a", "#e23b3b", "#3fa7ff", "#2fbf5a", "#ff7ad9"][i]}">${Array.from({ length: 12 }, (_, k) => `<i style="--a:${k * 30}deg"></i>`).join("")}</b>`).join(""));
       document.body.appendChild(sky);
     }
+    // checkout: "this is a gift" helper (adds a gift line to the order notes)
+    const notes = $("#f-notes");
+    if (notes && !$("#fx-gift")) {
+      notes.closest(".field").insertAdjacentHTML("beforebegin", `<div class="field fx-gift" id="fx-gift">
+        <label class="check"><input type="checkbox" id="fx-g-on"> <span>🎁 <b>This order is a gift</b> <small class="muted">(festive season)</small></span></label>
+        <div id="fx-g-box" hidden style="display:grid;gap:8px;margin-top:8px">
+          <input id="fx-g-to" maxlength="40" placeholder="Who is it for? (e.g. Auntie Ama)">
+          <input id="fx-g-msg" maxlength="120" placeholder="Short gift message (e.g. Merry Christmas! Love, Kofi)">
+          <div class="hint">This is added to your order notes so we see it with your order.</div>
+        </div></div>`);
+      const on = $("#fx-g-on"), box = $("#fx-g-box"), to = $("#fx-g-to"), msg = $("#fx-g-msg");
+      const merge = () => {
+        const base = notes.value.replace(/\n?🎁 GIFT[^\n]*$/, "");
+        const line = on.checked && (to.value.trim() || msg.value.trim()) ? `🎁 GIFT${to.value.trim() ? " for " + to.value.trim() : ""}${msg.value.trim() ? ': "' + msg.value.trim() + '"' : ""}` : "";
+        notes.value = (base + (line ? (base ? "\n" : "") + line : "")).slice(0, 300);
+        notes.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      on.addEventListener("change", () => { box.hidden = !on.checked; merge(); if (on.checked) to.focus(); });
+      [to, msg].forEach((i) => i.addEventListener("input", merge));
+      const m = notes.value.match(/🎁 GIFT(?: for ([^:]*))?(?:: "(.*)")?$/);
+      if (m) { on.checked = true; box.hidden = false; to.value = m[1] || ""; msg.value = m[2] || ""; }
+    }
+
     // home page: festive touches + festive treats section
     const hero = $(".hero");
     if (hero) {
@@ -474,8 +531,19 @@
     }
   }
 
+  function festiveOn() { const F = C.festive, t = new Date().toISOString().slice(0, 10); return !!(F && F.on && t >= F.from && t <= F.until); }
+  function celebrate(key) {
+    if (!festiveOn() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (key) { if (store.get("baf_fx_done_" + key, 0)) return; store.set("baf_fx_done_" + key, 1); }
+    const box = document.createElement("div"); box.className = "fx-confetti"; box.setAttribute("aria-hidden", "true");
+    const cols = ["#e23b3b", "#2fbf5a", "#f2b53a", "#3fa7ff", "#ff7ad9", "#fff"];
+    box.innerHTML = Array.from({ length: 70 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${cols[i % cols.length]};--x:${((i * 53) % 120) - 60}px;--r:${(i * 47) % 720}deg;--t:${2.2 + (i % 5) * 0.35}s;--dl:${(i % 10) * 0.06}s"></i>`).join("");
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 5000);
+  }
+
   /* ---------- public API ---------- */
-  window.BAF = { showInstall, $, $$, esc, money, store, waLink, telLink, Cart, productCard, productMedia, bindProductOpeners, openProduct, toast, copyText, api, wake, jumpToHash, dayMonthYear, focusField, config: C, products: P };
+  window.BAF = { celebrate, festiveOn, showInstall, $, $$, esc, money, store, waLink, telLink, Cart, productCard, productMedia, bindProductOpeners, openProduct, toast, copyText, api, wake, jumpToHash, dayMonthYear, focusField, config: C, products: P };
 
   document.addEventListener("DOMContentLoaded", () => {
     renderLayout();

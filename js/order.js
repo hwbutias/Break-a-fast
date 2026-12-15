@@ -194,6 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderPlaced() {
     $$("#steps li").forEach((li) => { li.classList.add("done"); li.classList.remove("active"); });
+    setTimeout(() => BAF.celebrate && BAF.celebrate(order.ref), 300);
     const url = order.message ? waLink(order.message) : "";
     root.innerHTML = `
       <div class="checkout">

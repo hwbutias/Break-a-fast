@@ -404,3 +404,27 @@ body.no-float .wa-float { display: none; }
 .fx-card .fx-ic { font-size: 2rem; }
 .fx-card .fx-go { color: #b3261e; font-weight: 800; margin-top: 4px; }
 body.festive .hero .stamp { background: #b3261e; color: #fff; }
+
+/* ---------- festive extras ---------- */
+.fx-ribbon { position: relative; padding-right: 34px; padding-left: 34px; }
+.fx-ribbon .wrap { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; }
+.fx-ribbon .fx-hi { color: #ffe08a; }
+.fx-ribbon .fx-count { background: rgba(255,255,255,.14); border-radius: 999px; padding: 2px 10px; margin-left: 6px; white-space: nowrap; }
+.fx-ribbon .fx-num { color: #ffe08a; font-size: 1.05em; }
+.fx-ribbon .fx-r2 b { color: #ffe08a; }
+.fx-ribbon .fx-close { position: absolute; right: 6px; top: 50%; transform: translateY(-40%); background: none; border: 0; color: #fff; font-size: 1.5rem; line-height: 1; padding: 4px 8px; cursor: pointer; opacity: .8; }
+.fx-ribbon .fx-r2 { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; }
+@media (max-width: 600px) { .fx-ribbon span { display: inline; } .fx-ribbon .fx-long { display: none; } .fx-ribbon .fx-r1, .fx-ribbon .fx-r2 { display: flex; width: 100%; justify-content: center; align-items: center; flex-wrap: wrap; gap: 2px 10px; } .fx-ribbon { font-size: .84rem; padding-top: 13px; padding-bottom: 7px; } .fx-ribbon .fx-count { margin-left: 0; } }
+.brand { position: relative; }
+.fx-hat { position: absolute; width: 30px; height: 25px; left: -7px; top: -9px; transform: rotate(-22deg); z-index: 3; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+body.festive .product-card[data-cat="cinnamon"] .thumb::after { content: "🎁 Perfect gift"; position: absolute; right: 10px; bottom: 10px; background: #b3261e; color: #fff; font-weight: 800; font-size: .78rem; padding: 5px 10px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+body.festive .product-card .thumb { position: relative; }
+.fx-foot { text-align: center; color: var(--gold); font-weight: 700; margin: 18px 0 6px; }
+.fx-gift { background: #fff6f6; border: 2px dashed #e7a3a3; border-radius: 14px; padding: 12px 14px; }
+.fx-gift input:not([type=checkbox]) { font: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; width: 100%; }
+.fx-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 120; overflow: hidden; }
+.fx-confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: fx-conf var(--t, 3s) cubic-bezier(.2,.6,.4,1) forwards; animation-delay: var(--dl, 0s); }
+@keyframes fx-conf { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--x, 0), 105vh) rotate(var(--r, 360deg)); opacity: .9; } }
+.fx-fw { position: absolute; width: 0; height: 0; }
+.fx-fw i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); opacity: 0; animation: fx-burst 2.6s ease-out infinite; animation-delay: var(--dl, 0s); }
+@keyframes fx-burst { 0% { transform: rotate(var(--a)) translateX(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(var(--a)) translateX(70px); opacity: 0; } }

@@ -49,6 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <p class="small" style="margin:8px 0 0">Have a picture of what you want? Send it in the WhatsApp chat.</p></div>
         <a class="btn btn-ghost" style="margin-top:12px" href="request.html">Request something else</a>`;
       $("#req-result").scrollIntoView({ behavior: "smooth", block: "center" });
+      if (BAF.celebrate) BAF.celebrate(j.ref);
     } catch (err) {
       btn.disabled = false; btn.textContent = label;
       $("#req-result").innerHTML = `<div class="notice warn" style="margin-top:12px"><b>${esc(err.message)}</b> Please check your internet and try again.</div>`;
