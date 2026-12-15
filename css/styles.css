@@ -446,3 +446,21 @@ body.valentine .product-card[data-cat="cinnamon"] .thumb::after { content: "💝
 @keyframes fx-beat { 0%, 100% { transform: rotate(-14deg) scale(1); } 15% { transform: rotate(-14deg) scale(1.18); } 30% { transform: rotate(-14deg) scale(1); } 45% { transform: rotate(-14deg) scale(1.12); } }
 .fx-confetti i.h { background: none; width: auto; height: auto; font-size: 1.15rem; line-height: 1; }
 @media (prefers-reduced-motion: reduce) { .fx-heart { animation: none; } }
+
+/* ---------- Easter look (pastels) ---------- */
+body.easter .fx-lights i:nth-child(4n+1) { --c: #f7d34a; } body.easter .fx-lights i:nth-child(4n+2) { --c: #c9a3ee; } body.easter .fx-lights i:nth-child(4n+3) { --c: #8fe0b6; } body.easter .fx-lights i:nth-child(4n) { --c: #f7a8c4; }
+body.easter .fx-ribbon { background: linear-gradient(90deg, #4f2a7a, #6d3c9e 50%, #4f2a7a); }
+body.easter .fx-ribbon b, body.easter .fx-ribbon .fx-hi, body.easter .fx-ribbon .fx-num, body.easter .fx-ribbon .fx-r2 b { color: #ffe680; }
+body.easter .fx-sky span { color: #b98ce0; text-shadow: 0 0 6px rgba(185,140,224,.45); }
+body.easter .fx-sky span:nth-child(3n) { color: #f7a8c4; } body.easter .fx-sky span:nth-child(5n) { color: #e8b923; text-shadow: 0 0 6px rgba(242,181,58,.5); }
+body.easter .fx-section { background: radial-gradient(circle at 10% 0%, rgba(185,140,224,.16), transparent 40%), radial-gradient(circle at 90% 100%, rgba(127,211,168,.2), transparent 45%), var(--paper); border-top-color: rgba(185,140,224,.45); border-bottom-color: rgba(127,211,168,.5); }
+body.easter .fx-card:hover, body.easter .fx-card:focus-visible { border-color: #6d3c9e; }
+body.easter .fx-card .fx-go { color: #6d3c9e; }
+body.easter .hero .stamp { background: #6d3c9e; }
+body.easter .fx-foot { color: #6d3c9e; }
+body.easter .fx-gift { background: #faf5ff; border-color: #d3b8ef; }
+body.easter .product-card[data-cat="cinnamon"] .thumb::after { content: "🐣 Easter treat"; background: #6d3c9e; }
+.fx-ears { position: absolute; width: 24px; height: 20px; left: 2px; top: -3px; transform: rotate(-12deg); z-index: 3; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); transform-origin: 50% 100%; animation: fx-wiggle 3.2s ease-in-out infinite; }
+@keyframes fx-wiggle { 0%, 80%, 100% { transform: rotate(-12deg); } 86% { transform: rotate(-4deg); } 92% { transform: rotate(-18deg); } }
+.fx-confetti i.egg { width: 11px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+@media (prefers-reduced-motion: reduce) { .fx-ears { animation: none; } }

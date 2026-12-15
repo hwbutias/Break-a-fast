@@ -77,5 +77,10 @@ window.BAF_CONFIG = {
 
   // Valentine's look (pink lights, falling hearts, love notes, Valentine treats on the home page).
   // Starts after the festive season ends and switches itself off after these dates.
-  valentine: { on: true, from: "2027-02-01", until: "2027-02-15" }
+  valentine: { on: true, from: "2027-02-01", until: "2027-02-15" },
+
+  // Easter look (pastel lights, falling flowers, bunny ears, Easter treats on the home page).
+  // The Easter date is worked out automatically; these dates only say when the look shows.
+  // Easter 2027 is Sunday 28 March, so this runs two weeks before until Easter Monday.
+  easter: { on: true, from: "2027-03-14", until: "2027-03-29" }
 };

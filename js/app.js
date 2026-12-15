@@ -429,7 +429,14 @@
   function seasonNow() {
     const t = new Date().toISOString().slice(0, 10);
     const inWin = (F) => !!(F && F.on && t >= F.from && t <= F.until);
-    return inWin(C.festive) ? "xmas" : inWin(C.valentine) ? "val" : "";
+    return inWin(C.festive) ? "xmas" : inWin(C.valentine) ? "val" : inWin(C.easter) ? "easter" : "";
+  }
+  // Easter Sunday for a year (Gregorian calendar), as YYYY-MM-DD
+  function easterDate(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+    return `${y}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`;
   }
   function festive() {
     const season = seasonNow();
@@ -470,6 +477,26 @@
           card("🍳", "Family festive breakfast", "Breakfast and lunch packs for the holidays, delivered or ready for pick-up.", "menu.html#breakfast", "See packs"),
           card("🎉", "End-of-year parties", "Catering for office parties, church programmes and family get-togethers, 20 to 500 guests.", "events.html", "Plan an event"),
           card("🎂", "Festive bakes on request", "Christmas cake, fruit cake, festive cookies, tea bread: if it can be baked, we can make it.", "request.html?item=" + encodeURIComponent("Christmas cake"), "Request a bake")
+        ]
+      };
+    } else if (season === "easter") {
+      const ed = easterDate(yr), n = daysTo(ed);
+      const count = n === 2 ? "It's Good Friday 🙏" : n === 1 ? "Easter is tomorrow! 🐣" : n === 0 ? "It's Easter Sunday! 🌷" : n === -1 ? "Happy Easter Monday! 🌷" : n < 0 ? "Hope you had a joyful Easter! 🌷" : `<b class="fx-num">${n}</b> days to Easter`;
+      S = {
+        cls: "festive easter", icon: "🐣", greet: "Happy Easter", count, orderBy: n >= 0 ? orderByFor(ed, "Easter") : "", id: "easter", link: "Easter treats",
+        badge: `<svg class="fx-ears" viewBox="0 0 40 34" aria-hidden="true"><ellipse cx="12" cy="15" rx="6" ry="14" transform="rotate(-14 12 15)" fill="#fff" stroke="#e7d6f2" stroke-width="1.5"/><ellipse cx="12" cy="16" rx="2.8" ry="10" transform="rotate(-14 12 16)" fill="#f7a8c4"/><ellipse cx="28" cy="15" rx="6" ry="14" transform="rotate(14 28 15)" fill="#fff" stroke="#e7d6f2" stroke-width="1.5"/><ellipse cx="28" cy="16" rx="2.8" ry="10" transform="rotate(14 28 16)" fill="#f7a8c4"/></svg>`,
+        wa: "Hello Break-a-Fast! Happy Easter! 🐣 I'd like to place an Easter order.",
+        foot: "🐣 Happy Easter from all of us at Break-a-Fast. Wishing you joy and new beginnings! 🌷",
+        sky: ["✿", "❀", "✦", "🌼", "✧"], fireworks: false,
+        gift: { icon: "🐣", label: "This order is an Easter gift", tag: "Easter", to: "Who is it for? (e.g. Grandma)", msg: "Short message (e.g. Happy Easter! Love, Ama)" },
+        eyebrow: "🐣 Easter Season · Breakfast · Brunch · Local Bar", stamp: "Happy Easter! 🐣",
+        h2: `Easter treats for the family <span aria-hidden="true">🐣🌷</span>`,
+        intro: "Make the Easter weekend sweeter with something handmade, for family, church or friends. Order early: the holiday weekend fills up fast.",
+        cards: [
+          card("🧺", "Easter cinnamon boxes", "Strawberry, Oreo, Biscoff, Blueberry and Classic rolls: a sweet Easter gift or treat for the family.", "menu.html#cinnamon", "Order a box"),
+          card("🍳", "Easter family brunch", "Breakfast and lunch packs for the long weekend, delivered or ready for pick-up.", "menu.html#breakfast", "See packs"),
+          card("⛪", "Church, picnics & gatherings", "Catering for Easter programmes, family get-togethers and picnics, 20 to 500 guests.", "events.html", "Plan an event"),
+          card("🥚", "Easter bakes on request", "Hot cross buns, Easter cake, egg-shaped cookies, bunny cupcakes: tell us your idea and we'll bake it.", "request.html?item=" + encodeURIComponent("Hot cross buns"), "Request a bake")
         ]
       };
     } else {
@@ -541,14 +568,14 @@
         </div></div>`);
       const on = $("#fx-g-on"), box = $("#fx-g-box"), to = $("#fx-g-to"), msg = $("#fx-g-msg");
       const merge = () => {
-        const base = notes.value.replace(/\n?(?:🎁|💝) GIFT[^\n]*$/u, "");
+        const base = notes.value.replace(/\n?(?:🎁|💝|🐣) GIFT[^\n]*$/u, "");
         const line = on.checked && (to.value.trim() || msg.value.trim()) ? `${G.icon} GIFT${to.value.trim() ? " for " + to.value.trim() : ""}${msg.value.trim() ? ': "' + msg.value.trim() + '"' : ""}` : "";
         notes.value = (base + (line ? (base ? "\n" : "") + line : "")).slice(0, 300);
         notes.dispatchEvent(new Event("input", { bubbles: true }));
       };
       on.addEventListener("change", () => { box.hidden = !on.checked; merge(); if (on.checked) to.focus(); });
       [to, msg].forEach((i) => i.addEventListener("input", merge));
-      const m = notes.value.match(/(?:🎁|💝) GIFT(?: for ([^:]*))?(?:: "(.*)")?$/u);
+      const m = notes.value.match(/(?:🎁|💝|🐣) GIFT(?: for ([^:]*))?(?:: "(.*)")?$/u);
       if (m) { on.checked = true; box.hidden = false; to.value = m[1] || ""; msg.value = m[2] || ""; }
     }
 
@@ -573,10 +600,10 @@
     if (!season || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (key) { if (store.get("baf_fx_done_" + key, 0)) return; store.set("baf_fx_done_" + key, 1); }
     const box = document.createElement("div"); box.className = "fx-confetti"; box.setAttribute("aria-hidden", "true");
-    const cols = season === "val" ? ["#e2335a", "#ff7aa2", "#b3123f", "#ffc2d4", "#f2b53a", "#fff"] : ["#e23b3b", "#2fbf5a", "#f2b53a", "#3fa7ff", "#ff7ad9", "#fff"];
+    const cols = season === "val" ? ["#e2335a", "#ff7aa2", "#b3123f", "#ffc2d4", "#f2b53a", "#fff"] : season === "easter" ? ["#f7d34a", "#b98ce0", "#7fd3a8", "#f7a8c4", "#8cc8f2", "#fff"] : ["#e23b3b", "#2fbf5a", "#f2b53a", "#3fa7ff", "#ff7ad9", "#fff"];
     box.innerHTML = Array.from({ length: 70 }, (_, i) => season === "val" && i % 3 === 0
       ? `<i class="h" style="left:${(i * 37) % 100}%;color:${cols[i % cols.length]};--x:${((i * 53) % 120) - 60}px;--r:${((i * 47) % 90) - 45}deg;--t:${2.4 + (i % 5) * 0.35}s;--dl:${(i % 10) * 0.06}s">♥</i>`
-      : `<i style="left:${(i * 37) % 100}%;background:${cols[i % cols.length]};--x:${((i * 53) % 120) - 60}px;--r:${(i * 47) % 720}deg;--t:${2.2 + (i % 5) * 0.35}s;--dl:${(i % 10) * 0.06}s"></i>`).join("");
+      : `<i${season === "easter" && i % 3 === 1 ? ' class="egg"' : ""} style="left:${(i * 37) % 100}%;background:${cols[i % cols.length]};--x:${((i * 53) % 120) - 60}px;--r:${(i * 47) % 720}deg;--t:${2.2 + (i % 5) * 0.35}s;--dl:${(i % 10) * 0.06}s"></i>`).join("");
     document.body.appendChild(box);
     setTimeout(() => box.remove(), 5000);
   }
