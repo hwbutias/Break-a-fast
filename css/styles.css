@@ -428,3 +428,21 @@ body.festive .product-card .thumb { position: relative; }
 .fx-fw { position: absolute; width: 0; height: 0; }
 .fx-fw i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); opacity: 0; animation: fx-burst 2.6s ease-out infinite; animation-delay: var(--dl, 0s); }
 @keyframes fx-burst { 0% { transform: rotate(var(--a)) translateX(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(var(--a)) translateX(70px); opacity: 0; } }
+
+/* ---------- Valentine's look (reuses the festive pieces with pink colours) ---------- */
+body.valentine .fx-lights i:nth-child(4n+1) { --c: #e2335a; } body.valentine .fx-lights i:nth-child(4n+2) { --c: #ff8fb1; } body.valentine .fx-lights i:nth-child(4n+3) { --c: #fff0f4; } body.valentine .fx-lights i:nth-child(4n) { --c: #f2b53a; }
+body.valentine .fx-ribbon { background: linear-gradient(90deg, #8d1245, #d12f63 50%, #8d1245); }
+body.valentine .fx-ribbon b, body.valentine .fx-ribbon .fx-hi, body.valentine .fx-ribbon .fx-num, body.valentine .fx-ribbon .fx-r2 b { color: #ffe3ec; }
+body.valentine .fx-sky span { color: #e2335a; text-shadow: 0 0 6px rgba(226,51,90,.45); }
+body.valentine .fx-sky span:nth-child(3n) { color: #ff8fb1; } body.valentine .fx-sky span:nth-child(5n) { color: #f2b53a; text-shadow: 0 0 6px rgba(242,181,58,.6); }
+body.valentine .fx-section { background: radial-gradient(circle at 10% 0%, rgba(226,51,90,.12), transparent 40%), radial-gradient(circle at 90% 100%, rgba(255,143,177,.18), transparent 45%), var(--paper); border-top-color: rgba(226,51,90,.3); border-bottom-color: rgba(255,143,177,.45); }
+body.valentine .fx-card:hover, body.valentine .fx-card:focus-visible { border-color: #d12f63; }
+body.valentine .fx-card .fx-go { color: #d12f63; }
+body.valentine .hero .stamp { background: #d12f63; }
+body.valentine .fx-foot { color: #d12f63; }
+body.valentine .fx-gift { background: #fff3f7; border-color: #f2a7c0; }
+body.valentine .product-card[data-cat="cinnamon"] .thumb::after { content: "💝 Sweet for your Val"; background: #d12f63; }
+.fx-heart { position: absolute; width: 22px; height: 21px; left: -4px; top: -6px; transform: rotate(-14deg); z-index: 3; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); animation: fx-beat 1.6s ease-in-out infinite; }
+@keyframes fx-beat { 0%, 100% { transform: rotate(-14deg) scale(1); } 15% { transform: rotate(-14deg) scale(1.18); } 30% { transform: rotate(-14deg) scale(1); } 45% { transform: rotate(-14deg) scale(1.12); } }
+.fx-confetti i.h { background: none; width: auto; height: auto; font-size: 1.15rem; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .fx-heart { animation: none; } }

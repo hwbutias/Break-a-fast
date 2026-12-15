@@ -73,5 +73,9 @@ window.BAF_CONFIG = {
   // Festive season look (lights, greeting, falling sparkles, festive treats on the home page).
   // Shows only between these dates, so it switches itself off after the holidays.
   // Set on: false to turn it off early.
-  festive: { on: true, from: "2026-12-01", until: "2027-01-07" }
+  festive: { on: true, from: "2026-12-01", until: "2027-01-07" },
+
+  // Valentine's look (pink lights, falling hearts, love notes, Valentine treats on the home page).
+  // Starts after the festive season ends and switches itself off after these dates.
+  valentine: { on: true, from: "2027-02-01", until: "2027-02-15" }
 };
