@@ -68,5 +68,10 @@ window.BAF_CONFIG = {
   eventDepositPercent: 40,
 
   // Prefix for order reference numbers, e.g. BAF-24K7Q
-  orderPrefix: "BAF"
+  orderPrefix: "BAF",
+
+  // Festive season look (lights, greeting, falling sparkles, festive treats on the home page).
+  // Shows only between these dates, so it switches itself off after the holidays.
+  // Set on: false to turn it off early.
+  festive: { on: true, from: "2026-12-01", until: "2027-01-07" }
 };

@@ -425,11 +425,61 @@
     setTimeout(() => { if (!document.getElementById("install-pop") && !isStandalone()) showInstall(false); }, 2500);
   }
 
+  /* ---------- festive season look (dates in config.festive) ---------- */
+  function festive() {
+    const F = C.festive, today = new Date().toISOString().slice(0, 10);
+    if (!F || !F.on || today < F.from || today > F.until) return;
+    const md = today.slice(5), xmas = md >= "12-01" && md <= "12-25";
+    const greet = xmas ? "Merry Christmas" : "Happy New Year";
+    document.body.classList.add("festive");
+    // string of lights under the header
+    const header = $(".site-header");
+    if (header) {
+      const lights = document.createElement("div");
+      lights.className = "fx-lights"; lights.setAttribute("aria-hidden", "true");
+      lights.innerHTML = Array.from({ length: 40 }, (_, i) => `<i style="--d:${(i % 7) * 0.35}s"></i>`).join("");
+      header.appendChild(lights);
+      // greeting ribbon
+      const rib = document.createElement("div");
+      rib.className = "fx-ribbon";
+      rib.innerHTML = `<div class="wrap">🎄 <b>${greet} from Break-a-Fast!</b> <span>Festive orders are open: gift boxes, family breakfasts, party catering and festive bakes.</span> <a href="index.html#festive">See festive treats →</a></div>`;
+      header.insertAdjacentElement("afterend", rib);
+    }
+    // gentle falling sparkles (not on checkout/payment pages, not for people who turn off motion)
+    if (!document.body.classList.contains("no-float") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const sky = document.createElement("div");
+      sky.className = "fx-sky"; sky.setAttribute("aria-hidden", "true");
+      const sym = ["✦", "❄", "✧", "★", "❅"];
+      sky.innerHTML = Array.from({ length: window.innerWidth < 700 ? 12 : 22 }, (_, i) => `<span style="left:${(i * 4.6 + (i % 3) * 1.7) % 100}%;--t:${9 + (i % 6) * 2}s;--dl:-${(i * 1.3) % 14}s;--s:${0.7 + (i % 4) * 0.25}rem">${sym[i % sym.length]}</span>`).join("");
+      document.body.appendChild(sky);
+    }
+    // home page: festive touches + festive treats section
+    const hero = $(".hero");
+    if (hero) {
+      const eb = $(".hero .eyebrow"); if (eb) eb.innerHTML = "🎄 Festive Season · Breakfast · Brunch · Local Bar";
+      const st = $(".hero .stamp"); if (st) st.textContent = greet + "! 🎁";
+      const sec = document.createElement("section");
+      sec.className = "section fx-section"; sec.id = "festive";
+      const card = (ic, t, d, href, btn) => `<a class="fx-card" href="${href}"><span class="fx-ic">${ic}</span><b>${t}</b><span>${d}</span><span class="fx-go">${btn} →</span></a>`;
+      sec.innerHTML = `<div class="wrap">
+        <h2 class="center">Festive treats for the season <span aria-hidden="true">🎄✨</span></h2>
+        <p class="center muted" style="max-width:620px;margin:6px auto 22px">Celebrate ${xmas ? "Christmas and the New Year" : "the New Year"} with something handmade. Order early: festive dates fill up fast.</p>
+        <div class="fx-cards">
+          ${card("🎁", "Cinnamon roll gift boxes", "Strawberry, Oreo, Biscoff, Blueberry and Classic: a sweet gift for family, friends and colleagues.", "menu.html#cinnamon", "Order a box")}
+          ${card("🍳", "Family festive breakfast", "Breakfast and lunch packs for the holidays, delivered or ready for pick-up.", "menu.html#breakfast", "See packs")}
+          ${card("🎉", "End-of-year parties", "Catering for office parties, church programmes and family get-togethers, 20 to 500 guests.", "events.html", "Plan an event")}
+          ${card("🎂", "Festive bakes on request", "Christmas cake, fruit cake, festive cookies, tea bread: if it can be baked, we can make it.", "request.html?item=" + encodeURIComponent("Christmas cake"), "Request a bake")}
+        </div></div>`;
+      hero.insertAdjacentElement("afterend", sec);
+    }
+  }
+
   /* ---------- public API ---------- */
   window.BAF = { showInstall, $, $$, esc, money, store, waLink, telLink, Cart, productCard, productMedia, bindProductOpeners, openProduct, toast, copyText, api, wake, jumpToHash, dayMonthYear, focusField, config: C, products: P };
 
   document.addEventListener("DOMContentLoaded", () => {
     renderLayout();
+    try { festive(); } catch (e) { /* decoration only */ }
     if (iosSafari) maybeOfferInstall();
     $$("[data-install]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); showInstall(true); }));
     // Fill any [data-cfg] placeholders with config values (phone numbers, etc.)
